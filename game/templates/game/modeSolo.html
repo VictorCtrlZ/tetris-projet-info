@@ -10,6 +10,9 @@
 </head>
 <body>
     <h1>Mode solo</h1>
+    <form style="display: none;">
+        {% csrf_token %}
+    </form>
 
     <div class="game-controls">
         <button id="pause" class="game-button">Pause</button>

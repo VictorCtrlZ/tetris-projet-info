@@ -10,5 +10,6 @@ urlpatterns = [
     path('scoreboard/', views.scoreboard, name='scoreboard'),
     path('inscription/', views.inscriptionPage, name='inscription'),
     path('connexion/', views.loginPage, name='connexion'),
-    path('deconnexion/', views.logoutPage, name='deconnexion')
+    path('deconnexion/', views.logoutPage, name='deconnexion'),
+    path('saveScore/', views.saveScore, name='saveScore')
 ]

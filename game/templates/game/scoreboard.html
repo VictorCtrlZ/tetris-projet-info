@@ -1,11 +1,66 @@
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="fr">
     <head>
         <meta charset="UTF-8">
         <title>Tableau des scores</title>
+        <link rel="stylesheet" href="{% static 'game/css/scoreboard.css' %}">
+        <link rel="icon" href="{% static 'game/images/logo.png' %}">
     </head>
+
     <body>
-        <h1>Tableau des scores :</h1>
-        <a href="/menu">Retour au menu</a>
+        <div class="menu-button">
+            <a href="{% url 'menu' %}">
+                <img src="{% static 'game/images/home.png' %}" alt="Retour au menu">
+            </a>
+        </div>
+        <h1>Tableau des scores</h1>
+
+        <h2>Classement général</h2>
+
+            <table>
+                <tr>
+                    <th>Joueur</th>
+                    <th>Meilleur score</th>
+                </tr>
+                {% for player in ranking %}
+                    <tr>
+                        <td>{{ player.user__username }}</td>
+                        <td>{{ player.bestScoreRanking }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2">Aucun score enregistré</td>
+                    </tr>
+                {% endfor %}
+            </table>
+
+        <h2>Mes statistiques</h2>
+            <p>Nombre de parties : {{ stats.totalGames }}</p>
+            <p>Meilleur score : {{ stats.bestScore|default:0 }}</p>
+            <p>Score moyen : {{ stats.avgScore|default:0|floatformat:0 }}</p>
+
+
+        <h2>Historique de mes parties</h2>
+            <table>
+                <tr>
+                    <th>Date</th>
+                    <th>Score</th>
+                    <th>Durée</th>
+                </tr>
+
+                {% for game in gameHistory %}
+                    <tr>
+                        <td>{{ game.date|date:"d/m/Y H:i" }}</td>
+                        <td>{{ game.score }}</td>
+                        <td>{{ game.min }} min {{ game.sec|stringformat:"02d" }} s</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="3">Aucune partie jouée</td>
+                    </tr>
+                {% endfor %}
+            </table>
     </body>
 </html>

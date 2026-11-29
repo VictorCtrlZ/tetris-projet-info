@@ -3,6 +3,10 @@ body{
     font-family: "OCR A Extended";
 }
 
+tk{
+    display: none;
+}
+
 h1 {
     position: absolute;
     top: 20px;

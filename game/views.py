@@ -1,11 +1,14 @@
 from django.http.response import JsonResponse
 from django.shortcuts import render, redirect
-
 from .engine import Tetris
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.contrib.auth.models import User
+from .models import Score
+from django.db.models import Max, Count, Avg
+
 
 game = Tetris()
 
@@ -32,7 +35,21 @@ def modeCollaboratif(request):
 
 @login_required(login_url="connexion")
 def scoreboard(request):
-    return render(request, "game/scoreboard.html")
+    ranking=Score.objects.values("user__username").annotate(bestScoreRanking=Max("score")).order_by("-bestScoreRanking", "user__username")
+    stats=Score.objects.filter(user=request.user).aggregate(
+        totalGames=Count("id"),
+        bestScore=Max("score"),
+        avgScore=Avg("score")
+    )
+    gameHistory=Score.objects.filter(user=request.user).order_by("-date")
+    for game in gameHistory:
+        game.min=game.duration//60
+        game.sec=game.duration%60
+    return render(request, "game/scoreboard.html",{
+        "ranking": ranking,
+        "stats": stats,
+        "gameHistory": gameHistory
+    })
 
 def erreur404(request):
     return render(request, '404.html')
@@ -82,7 +99,7 @@ def loginPage(request):
 
         if not User.objects.filter(username = username).exists():
             messages.error(request, "Login incorrect")
-            return redirect("game/connexion.html")
+            return redirect("connexion")
 
         user = authenticate(request, username = username, password = password)
         if user is None:
@@ -118,3 +135,14 @@ def inscriptionPage(request):
 def logoutPage(request):
     logout(request)
     return redirect("connexion")
+
+
+
+@login_required(login_url="connexion")
+@require_POST
+def saveScore(request):
+    score = request.POST.get("score")
+    duration = request.POST.get("duration")
+    Score.objects.create(user=request.user, score=score, duration=duration)
+    return JsonResponse({"success": True})
+

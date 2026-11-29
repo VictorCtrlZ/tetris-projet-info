@@ -18,6 +18,7 @@ let gamePaused=false;
 let timerIntervale;
 let elapsedTime=0;
 let timerStartTime=null;
+let scoreSaved=false;
 
 function drawBoard(width, height){
     ctx.clearRect(0,0,canvas.width, canvas.height);
@@ -116,6 +117,11 @@ function updateGame(){
                 clearInterval(gameInterval);
                 stopTimer();
                 document.getElementById("game-over").style.display = "flex";
+
+                if(!scoreSaved){
+                    scoreSaved=true;
+                    saveScore(data.score);
+                }
                 return;
             }
 
@@ -219,6 +225,20 @@ function resumeGame(){
 }
 
 
+function saveScore(score){
+    fetch("/saveScore/",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/x-www-form-urlencoded",
+            "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: "score=" + score + "&duration=" + Math.floor(elapsedTime / 1000)
+    });
+}
+
+
+
+
 document.addEventListener("keydown", (event) => {
     if(gamePaused||gameEnded){
         return;
@@ -259,6 +279,7 @@ document.getElementById("restart").addEventListener("click",() => {
 
             gameEnded = false;
             gamePaused=false;
+            scoreSaved=false;
 
             document.getElementById("game-over").style.display="none";
             document.getElementById("pause-menu").style.display="none";
