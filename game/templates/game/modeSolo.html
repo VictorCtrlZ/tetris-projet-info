@@ -15,11 +15,36 @@
     </form>
 
     <div class="game-controls">
-        <button id="pause" class="game-button">Pause</button>
+        <button id="pause" class="game-button">
+            <img src="{% static 'game/images/pause.png' %}" alt="Pause">
+        </button>
         <a href="{% url 'menu' %}">
-            <button class="game-button">Retour au menu</button>
+            <img src="{% static 'game/images/home.png' %}">
         </a>
     </div>
+
+    <div class="instructions-container">
+        <div class="instruction">
+            <img src="{% static 'game/images/up-arrow.png' %}" alt="Flèche du haut">
+            <p>Tourner la pièce</p>
+        </div>
+
+        <div class="instruction">
+            <div class="left-right-arrows">
+                <img src="{% static 'game/images/left-arrow.png' %}" alt="Flèche gauche">
+                <img src="{% static 'game/images/right-arrow.png' %}" alt="Flèche droite">
+            </div>
+            <p>Déplacer la pièce</p>
+        </div>
+
+
+        <div class="instruction">
+            <img src="{% static 'game/images/down-arrow.png' %}" alt="Flèche du bas">
+            <p>Accélérer la chute</p>
+        </div>
+    </div>
+
+
 
     <div class="next-piece-container">
         <h2>PIECE SUIVANTE</h2>
