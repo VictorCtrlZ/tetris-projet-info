@@ -4,24 +4,25 @@ width = 10
 height = 20
 
 figures = [
-    [(1, 0), (0, 0), (2, 0), (3, 0)],   # 0 : I, pivot (1, 0)
-    [(0, 1), (0, 2), (1, 1), (1, 0)],   # 1 : S, pivot (0, 1)
-    [(0, 1), (0, 0), (1, 1), (1, 2)],   # 2 : Z, pivot (0, 1)
-    [(0, 0), (0, 1), (1, 0), (1, 1)],   # 3 : square, does not rotate
-    [(1, 0), (0, 1), (0, 0), (2, 0)],   # 4 : L, pivot (1, 0)
-    [(1, 0), (0, 0), (2, 0), (2, 1)],   # 5 : J, pivot (1, 0)
-    [(1, 0), (0, 0), (1, 1), (2, 0)],   # 6 : T, pivot (1, 0)
+    [(1, 0), (0, 0), (2, 0), (3, 0)],  # 0 : I, pivot (1, 0)
+    [(0, 1), (0, 2), (1, 1), (1, 0)],  # 1 : S, pivot (0, 1)
+    [(0, 1), (0, 0), (1, 1), (1, 2)],  # 2 : Z, pivot (0, 1)
+    [(0, 0), (0, 1), (1, 0), (1, 1)],  # 3 : square, does not rotate
+    [(1, 0), (0, 1), (0, 0), (2, 0)],  # 4 : L, pivot (1, 0)
+    [(1, 0), (0, 0), (2, 0), (2, 1)],  # 5 : J, pivot (1, 0)
+    [(1, 0), (0, 0), (1, 1), (2, 0)],  # 6 : T, pivot (1, 0)
 ]
 
-colors = ['#CF180E', '#E3660E', '#E8D013','#22960E', '#0E8896', '#740E96', '#D13F90']
+colors = ["#CF180E", "#E3660E", "#E8D013", "#22960E", "#0E8896", "#740E96", "#D13F90"]
 
-points = {0 : 0, 1 : 100, 2 : 300, 3 : 700, 4 : 1500}
+points = {0: 0, 1: 100, 2: 300, 3: 700, 4: 1500}
 
 # Speed in ms
 FALL_SPEED = 500
 FAST_FALL_SPEED = 100
 
-#Solo game
+
+# Solo game
 class Tetris:
 
     def __init__(self, seed=None):
@@ -66,7 +67,7 @@ class Tetris:
             return
         newCells = []
         for x, y in self.cells:
-            newCells.append( ( x - 1, y ) )
+            newCells.append((x - 1, y))
         if self.collision(newCells) == False:
             self.cells = newCells
 
@@ -75,19 +76,23 @@ class Tetris:
             return
         newCells = []
         for x, y in self.cells:
-            newCells.append( ( x + 1, y ) )
+            newCells.append((x + 1, y))
         if self.collision(newCells) == False:
             self.cells = newCells
 
     def rotation(self):
 
-        if not self.gameOver and not self.currentFigure == 3: # 3 is the square -> exception
+        if (
+            not self.gameOver and not self.currentFigure == 3
+        ):  # 3 is the square -> exception
 
-            centerX, centerY = self.cells[0] # Pivot
+            centerX, centerY = self.cells[0]  # Pivot
             newCells = []
 
             for x, y in self.cells:
-                offsetX = x - centerX # The distance to the pivot for each part of the figure
+                offsetX = (
+                    x - centerX
+                )  # The distance to the pivot for each part of the figure
                 offsetY = y - centerY
 
                 # New positions coordinates :
@@ -99,19 +104,21 @@ class Tetris:
             if self.collision(newCells) == False:
                 self.cells = newCells
 
-        else :
+        else:
             return
 
     def clearLine(self):
-        keptLines = []  # Defining the lines to keep : if there's a 0, the case is empty, so we keep it
-        for line in self.board :
-            if 0 in line :
+        keptLines = (
+            []
+        )  # Defining the lines to keep : if there's a 0, the case is empty, so we keep it
+        for line in self.board:
+            if 0 in line:
                 keptLines.append(line)
             # Or, the line is full, we remove it
 
         removed = height - len(keptLines)
 
-        newLines = [] # Recreating the lines that have been removed
+        newLines = []  # Recreating the lines that have been removed
         for i in range(removed):
             line = []
             for x in range(width):
@@ -121,7 +128,7 @@ class Tetris:
         # We recreate the board with the new lines
         self.board = newLines + keptLines
 
-        return removed # Will be useful for the score
+        return removed  # Will be useful for the score
 
     def nextPiece(self):
         # We save the current figure and define the next one already
@@ -130,7 +137,7 @@ class Tetris:
         newCells = self.createFigure(self.currentFigure)
 
         # Check if there are collisions with the new coordinates, if yes, game over
-        if self.collision(newCells) :
+        if self.collision(newCells):
             self.gameOver = True
             self.cells = []
         else:
@@ -139,17 +146,17 @@ class Tetris:
     def lockPiece(self):
         color = colors[self.currentFigure]
         for x, y in self.cells:
-            if y < 0 :
+            if y < 0:
                 self.gameOver = True
                 self.cells = []
                 return
             self.board[y][x] = color
 
-        removed = self.clearLine() # clearLine returns how many lines have been removed
+        removed = self.clearLine()  # clearLine returns how many lines have been removed
 
         self.score += points[removed]
 
-        if not self.gameOver :
+        if not self.gameOver:
             self.nextPiece()
 
     def fall(self):
@@ -162,29 +169,29 @@ class Tetris:
 
         if self.collision(newCells) == False:
             self.cells = newCells
-            return True # The figure fell, no collision
-        return False # collision
+            return True  # The figure fell, no collision
+        return False  # collision
 
-    def setFastFall(self, on) :
+    def setFastFall(self, on):
         self.fastFall = on
 
     def tick(self, ms):
-        if self.gameOver :
+        if self.gameOver:
             return
 
-        if self.fastFall :
+        if self.fastFall:
             speed = FAST_FALL_SPEED
-        else :
+        else:
             speed = self.fallSpeed
 
         self.time += ms
 
-        if self.time < speed :
+        if self.time < speed:
             return
 
         self.time = 0
-        if not self.fall(): # If no collision
-            self.lockPiece() # The bottom is reached, locking the piece
+        if not self.fall():  # If no collision
+            self.lockPiece()  # The bottom is reached, locking the piece
 
     def toDict(self):
         return {
@@ -199,5 +206,5 @@ class Tetris:
             "nextColor": colors[self.nextFigure],
             "cells": self.cells,
             "nextPiece": self.createFigure(self.nextFigure),
-            "fastFall": self.fastFall
+            "fastFall": self.fastFall,
         }

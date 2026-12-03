@@ -2,7 +2,8 @@ from django.apps import AppConfig
 
 
 class GameConfig(AppConfig):
-    name = 'game'
+    name = "game"
+
 
 class ListingsConfig(AppConfig):
-    name = 'listings'
+    name = "listings"
