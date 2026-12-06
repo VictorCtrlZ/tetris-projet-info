@@ -5,13 +5,13 @@ from channels.generic.websocket import WebsocketConsumer
 
 from .engine import Tetris
 
-# Les salles ouvertes : nom de la salle -> {"seed": ..., "games": {1: partie du joueur 1, 2: partie du joueur 2}}
+# Opened rooms : room name -> {"seed": ..., "games": {1: player 1 game, 2: player 2 game}}
 rooms = {}
 
 
 class DuelConsumer(WebsocketConsumer):
 
-    # Un joueur arrive sur la page duel
+    # A player goes to the "duel" page
     def connect(self):
         self.room_name = self.scope["url_route"]["kwargs"]["room"]
         self.room = None
@@ -33,19 +33,17 @@ class DuelConsumer(WebsocketConsumer):
         room["games"][self.player] = Tetris(room["seed"])
         self.accept()
 
-    # Un joueur quitte la page : on supprime la salle
+    # The room is deleted when a player leaves the room
     def disconnect(self, close_code):
         if self.room is not None and rooms.get(self.room_name) is self.room:
             del rooms[self.room_name]
 
-    # Un joueur envoie une touche, ou "tick" pour faire avancer sa partie
+    # A player presses a key to play
     def receive(self, text_data):
-        # La salle a été supprimée : l'adversaire est parti
         if rooms.get(self.room_name) is not self.room:
             self.send(json.dumps({"status": "left"}))
             return
 
-        # Il manque encore un joueur
         if len(self.room["games"]) < 2:
             self.send(json.dumps({"status": "waiting"}))
             return
@@ -68,4 +66,12 @@ class DuelConsumer(WebsocketConsumer):
             game.setFastFall(False)
         elif text_data == "tick":
             game.tick(50)
-            self.send(json.dumps({"status": "playing", "me": game.toDict(), "opponent": opponent.toDict()}))
+            self.send(
+                json.dumps(
+                    {
+                        "status": "playing",
+                        "me": game.toDict(),
+                        "opponent": opponent.toDict(),
+                    }
+                )
+            )

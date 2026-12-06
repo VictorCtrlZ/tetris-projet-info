@@ -10,7 +10,17 @@ from django.views.decorators.http import require_POST
 from .engine import Tetris
 from .models import Score
 
-game = Tetris()
+games = {}
+
+
+def getGame(request):
+    if not request.session.session_key:
+        request.session.create()
+
+    sessionId = request.session.session_key
+    if sessionId not in games:
+        games[sessionId] = Tetris()
+    return games[sessionId]
 
 
 def accueil(request):
@@ -19,13 +29,16 @@ def accueil(request):
 
 @login_required(login_url="connexion")
 def menu(request):
-    global game
-    game = Tetris()
     return render(request, "game/menu.html")
 
 
 @login_required(login_url="connexion")
 def modeSolo(request):
+    if not request.session.session_key:
+        request.session.create()
+
+    sessionId = request.session.session_key
+    games[sessionId] = Tetris()
     return render(request, "game/modeSolo.html")
 
 
@@ -73,38 +86,46 @@ def connexion(request):
 
 
 def board(request):
+    game = getGame(request)
     return JsonResponse(game.toDict())
 
 
 def left(request):
+    game = getGame(request)
     game.left()
     return JsonResponse(game.toDict())
 
 
 def right(request):
+    game = getGame(request)
     game.right()
     return JsonResponse(game.toDict())
 
 
 def rotate(request):
+    game = getGame(request)
     game.rotation()
     return JsonResponse(game.toDict())
 
 
 def update(request):
+    game = getGame(request)
     game.tick(50)
     return JsonResponse(game.toDict())
 
 
 def fastFall(request):
+    game = getGame(request)
     game.setFastFall(request.GET.get("on") == "true")
     return JsonResponse(game.toDict())
 
 
 def restart(request):
-    global game
-    game = Tetris()
-    return JsonResponse(game.toDict())
+    if not request.session.session_key:
+        request.session.create()
+    sessionId = request.session.session_key
+    games[sessionId] = Tetris()
+    return JsonResponse(games[sessionId].toDict())
 
 
 def loginPage(request):

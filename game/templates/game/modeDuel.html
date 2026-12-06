@@ -2,14 +2,86 @@
 
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <title>Mode duel</title>
-<!--    <link rel="stylesheet" href="{% static 'game/css/duel.css' %}">-->
+    <link rel="stylesheet" href="{% static 'game/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'game/css/duel.css' %}">
     <link rel="icon" href="{% static 'game/images/logo.png' %}">
 </head>
+
 <body>
-    <h1>Mode duel</h1>
+
+    <header class="duel-header">
+        <h1>Mode duel</h1>
+        <div id="status">Connexion à la salle...</div>
+        <a href="{% url 'menu' %}">
+            <img src="{% static 'game/images/home.png' %}" alt="Accueil">
+        </a>
+    </header>
+
+    <aside class="instructions-container">
+
+        <div class="instruction">
+            <img src="{% static 'game/images/up-arrow.png' %}" alt="Flèche du haut">
+            <p>Tourner la pièce</p>
+        </div>
+
+        <div class="instruction">
+            <div class="left-right-arrows">
+                <img src="{% static 'game/images/left-arrow.png' %}" alt="Flèche gauche">
+                <img src="{% static 'game/images/right-arrow.png' %}" alt="Flèche droite">
+            </div>
+            <p>Déplacer la pièce</p>
+        </div>
+
+        <div class="instruction">
+            <img src="{% static 'game/images/down-arrow.png' %}" alt="Flèche du bas">
+            <p>Accélérer la chute</p>
+        </div>
+
+    </aside>
+
+    <section class="players-container">
+
+        <div class="duel-player">
+            <h2>ADVERSAIRE</h2>
+            <canvas id="opponent"></canvas>
+        </div>
+
+        <div class="duel-player">
+            <h2>VOUS</h2>
+            <canvas id="tetris"></canvas>
+        </div>
+
+        <aside class="scores-container">
+
+            <div class="duel-score">
+                <h3>VOTRE SCORE</h3>
+                <p id="score">0</p>
+            </div>
+
+            <div class="duel-score">
+                <h3>SCORE ADVERSAIRE</h3>
+                <p id="opponent-score">0</p>
+            </div>
+
+        </aside>
+
+    </section>
+
+    <div id="game-over" class="game-over">
+        <div class="popup">
+            <h2>Fin de partie</h2>
+            <p id="result"></p>
+            <a href="{% url 'menu' %}">
+                <button>Retourner au menu</button>
+            </a>
+        </div>
+    </div>
+
+    <script src="{% static 'game/js/duel.js' %}"></script>
 
 </body>
 </html>
