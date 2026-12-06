@@ -138,8 +138,6 @@ def inscriptionPage(request):
             return redirect("inscription")
 
         user = User.objects.create_user(username=username, password=password)
-        user.set_password(password)
-        user.save()
 
         messages.info(request, "Compte créé")
         return redirect("inscription")
