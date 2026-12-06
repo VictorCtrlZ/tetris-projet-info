@@ -1,0 +1,57 @@
+services:
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DB_HOST: db
+
+    volumes:
+      - static_data:/app/static
+    depends_on:
+      db:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), timeout=2).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+
+
+
+  db:
+    image: mysql:8.0.46
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes" #no need to know the root password because the account that will be used is the admin one
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    healthcheck:
+
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$${MYSQL_ROOT_PASSWORD}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+
+
+
+  proxy:
+    image: caddy:2-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - static_data:/static:ro
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+  static_data:
