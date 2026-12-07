@@ -16,14 +16,12 @@ class DuelConsumer(WebsocketConsumer):
         self.room_name = self.scope["url_route"]["kwargs"]["room"]
         self.room = None
 
-        # Premier joueur : on crée la salle
-        # La seed est la même pour les deux joueurs, donc ils ont les mêmes pièces
+        # First player, the room is created. The seed is the same for both players so they have the same pieces
         if self.room_name not in rooms:
             rooms[self.room_name] = {"seed": random.randint(0, 1000000), "games": {}}
 
         room = rooms[self.room_name]
 
-        # Salle pleine : on refuse la connexion
         if len(room["games"]) == 2:
             self.close()
             return
@@ -33,12 +31,10 @@ class DuelConsumer(WebsocketConsumer):
         room["games"][self.player] = Tetris(room["seed"])
         self.accept()
 
-    # The room is deleted when a player leaves the room
     def disconnect(self, close_code):
         if self.room is not None and rooms.get(self.room_name) is self.room:
             del rooms[self.room_name]
 
-    # A player presses a key to play
     def receive(self, text_data):
         if rooms.get(self.room_name) is not self.room:
             self.send(json.dumps({"status": "left"}))

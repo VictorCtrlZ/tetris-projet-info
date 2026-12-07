@@ -22,7 +22,7 @@ function drawGame(context, size, game) {
     context.clearRect(0, 0, 10 * size, 20 * size);
     context.strokeStyle = "black";
 
-    // Grille et pièces déjà posées
+    // Board and pieces that are already on the board
     for (let y = 0; y < game.board.length; y++) {
         for (let x = 0; x < game.board[y].length; x++) {
             if (game.board[y][x] != 0) {
@@ -33,7 +33,7 @@ function drawGame(context, size, game) {
         }
     }
 
-    // Pièce qui tombe
+    // The falling piece
     context.fillStyle = game.currentColor;
     for (let i = 0; i < game.cells.length; i++) {
         let x = game.cells[i][0];

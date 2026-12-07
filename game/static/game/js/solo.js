@@ -33,7 +33,7 @@ function drawBoard(width, height){
 function drawCell(cells, board, currentColor){
     drawBoard(board[0].length,board.length)
 
-    //Dessine les pièces déjà posées dans la grille
+    //Draws the pieces that are already on the board
     for(let y=0; y<board.length; y++){
         for(let x=0; x<board[y].length; x++){
             if(board[y][x] != 0){
@@ -45,7 +45,7 @@ function drawCell(cells, board, currentColor){
             }
         }
     }
-    //Dessine la pièce actuelle
+    //Draws the piece that is falling
     ctx.fillStyle = currentColor;
     for (let i =0; i<cells.length; i++) {
         let x = cells[i][0];
